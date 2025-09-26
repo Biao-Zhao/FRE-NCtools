@@ -366,10 +366,12 @@ int main (int argc, char *argv[])
   char history[512];
   int nfile_lxo=0, nfile_axo=0, nfile_axl=0;
   int nfile_wxo=0;
+  int nfile_axw; /* air to wave,added by Biao */
   char lxo_file[MAXXGRIDFILE][STRING];
   char axo_file[MAXXGRIDFILE][STRING];
   char axl_file[MAXXGRIDFILE][STRING];
   char wxo_file[MAXXGRIDFILE][STRING];
+  char axw_file[MAXXGRIDFILE][STRING]; /* air to wave, added by Biao */
   char amosaic_dir[STRING], amosaic_file[STRING];
   char lmosaic_dir[STRING], lmosaic_file[STRING];
   char omosaic_dir[STRING], omosaic_file[STRING];
@@ -1092,6 +1094,7 @@ int main (int argc, char *argv[])
   ***************************************************************************************/
   nfile_axo = 0;
   nfile_axl = 0;
+  nfile_axw = 0;
   nfile_lxo = 0;
   int nbad=0;
   {
@@ -3663,11 +3666,11 @@ int main (int argc, char *argv[])
 
   /*Fianlly create the coupler mosaic file mosaic_name.nc */
   {
-    int fid, dim_string, dim_axo, dim_lxo, dim_axl, dim_axw, dim_wxo, dims[4], n;
+    int fid, dim_string, dim_axo, dim_axw, dim_lxo, dim_axl, dim_wxo, dims[4], n;
     size_t start[4], nwrite[4];
     int id_lmosaic_dir, id_lmosaic_file, id_omosaic_dir, id_omosaic_file, id_wmosaic_dir;
     int id_amosaic_dir, id_amosaic_file, id_otopog_dir, id_otopog_file, id_wmosaic_file;
-    int id_xgrids_dir, id_axo_file, id_lxo_file, id_axl_file, id_wxo_file;
+    int id_xgrids_dir, id_axo_file, id_axw_file, id_lxo_file, id_axl_file, id_wxo_file;
     int id_amosaic, id_lmosaic, id_omosaic, id_wmosaic;
 
     fid = mpp_open(mosaic_file, MPP_WRITE);
@@ -3675,6 +3678,7 @@ int main (int argc, char *argv[])
 
     dim_string = mpp_def_dim(fid, "string", STRING);
     if(nfile_axo >0) dim_axo = mpp_def_dim(fid, "nfile_aXo", nfile_axo);
+    if(nfile_axw >0) dim_axw = mpp_def_dim(fid, "nfile_aXw", nfile_axw);
     if(nfile_axl >0) dim_axl = mpp_def_dim(fid, "nfile_aXl", nfile_axl);
     if(nfile_lxo >0) dim_lxo = mpp_def_dim(fid, "nfile_lXo", nfile_lxo);
     if(nfile_wxo >0) dim_wxo = mpp_def_dim(fid, "nfile_wXo", nfile_wxo);
@@ -3716,6 +3720,10 @@ int main (int argc, char *argv[])
     if(nfile_axo >0) {
       dims[0] = dim_axo; dims[1] = dim_string;
       id_axo_file = mpp_def_var(fid, "aXo_file", MPP_CHAR, 2, dims, 1, "standard_name", "atmXocn_exchange_grid_file");
+    }
+    if(nfile_axw >0) {
+      dims[0] = dim_axw; dims[1] = dim_string;
+      id_axw_file = mpp_def_var(fid, "aXw_file", MPP_CHAR, 2, dims, 1, "standard_name", "atmXwav_exchange_grid_file");
     }
     if(nfile_axl >0) {
       dims[0] = dim_axl; dims[1] = dim_string;
@@ -3768,6 +3776,10 @@ int main (int argc, char *argv[])
     for(n=0; n<nfile_axo; n++) {
       start[0] = n; nwrite[1] = strlen(axo_file[n]);
       mpp_put_var_value_block(fid, id_axo_file, start, nwrite, axo_file[n]);
+    }
+    for(n=0; n<nfile_axw; n++) {
+      start[0] = n; nwrite[1] = strlen(axw_file[n]);
+      mpp_put_var_value_block(fid, id_axw_file, start, nwrite, axw_file[n]);
     }
     for(n=0; n<nfile_axl; n++) {
       start[0] = n; nwrite[1] = strlen(axl_file[n]);
